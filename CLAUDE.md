@@ -74,3 +74,11 @@ These rules apply in a Claude Code cloud session (a temporary Linux machine) and
 - **Limits:** never call API-Sports or Supabase unless I ask for it in the session; never spend money; never write secret values into any file (this repository is public).
 - **Finish:** every push to main goes live on Vercel, so push only when the build and the focused tests pass. Update HANDOVER.md briefly, commit code and notes together with a clear message, push to main. List browser checks you could not run under "Owner checks".
 - **Stopping early:** anything not pushed is lost. Push working partial code as "wip: <step> partial" with a note; if it does not build, push only the HANDOVER.md note.
+
+## Gusto Studio framework
+
+This is a Gusto Games game (github.com/gusto-games). The studio's shared rules and playbook live in the `gusto-games/gusto-studio` repository.
+
+- Before designing a system, choosing a look, planning tests or preparing a release, read the matching lesson in the playbook (index: `playbook/README.md` in gusto-studio). Reuse the methods, never content from other games.
+- With the gusto-studio plugin installed, use its commands such as `/gusto-studio:start-session`, `/gusto-studio:milestone-done` and `/gusto-studio:add-lesson`. Without it, read the files straight from the gusto-studio repository.
+- After each milestone or hard-won fix, add a short lesson to the playbook: clone `gusto-games/gusto-studio`, add two to six plain lines to the right file in `playbook/lessons/`, commit `lesson: <title> (from <game>)` and push. If you cannot push there, write the lesson into `docs/lessons-to-share.md` in this repository and tell the owner.
