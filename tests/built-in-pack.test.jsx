@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BUILT_IN_PACK_URL, fetchBuiltInPack, ONLINE_PACK_URL } from '../src/world/built-in-pack';
+import { fetchBuiltInPack, PACK_SOURCES, STANDARD_PACK_URL } from '../src/world/built-in-pack';
+import { parseDataPack } from '../src/world/data-pack';
 
 const positions = ['PG', 'SG', 'SF', 'PF', 'C'];
 const player = (club, index) => ({ id: `player-${club}-${index}`, name: `${club} Player ${index}`, clubId: `club-${club}`, number: index + 4, position: positions[index % 5], nationality: 'X', age: 25, heightCm: 200, weightKg: 97,
@@ -15,21 +17,27 @@ const pack = {
 const text = (contents, checksum = createHash('sha256').update(JSON.stringify(contents)).digest('hex')) => JSON.stringify({ checksum, pack: contents });
 const response = (status, body, type = 'application/json') => async url => ({ ok: status >= 200 && status < 300, status, text: async () => body, headers: new Headers({ 'content-type': type }), url });
 
-describe('real-club data shipped with the game (owner decision, 15 November 2026)', () => {
-  it('reads and checks the pack from Supabase first, then from the site', async () => {
+describe('Standard data shipped with the game (owner decision, 6 December 2026)', () => {
+  it('reads and checks the Standard data from the site only, never from an outside server', async () => {
+    expect(PACK_SOURCES).toEqual([STANDARD_PACK_URL]);
+    expect(STANDARD_PACK_URL).toBe('/data/standard-pack.json');
     const asked = [];
     const result = await fetchBuiltInPack(async url => { asked.push(url); return response(200, text(pack))(url); });
-    expect(asked).toEqual([ONLINE_PACK_URL]);
-    expect(ONLINE_PACK_URL).toMatch(/^https:\/\/kesxznybhotzduvcwiwm\.supabase\.co\/storage\/v1\/object\/public\/game-data\//);
-    const fallback = [];
-    const second = await fetchBuiltInPack(async url => { fallback.push(url); return url === ONLINE_PACK_URL ? response(400, '{"error":"not_found"}')(url) : response(200, text(pack))(url); });
-    expect(fallback).toEqual([ONLINE_PACK_URL, BUILT_IN_PACK_URL]);
-    expect(second.status).toBe('loaded');
-    const offlineFirst = await fetchBuiltInPack(async url => { if (url === ONLINE_PACK_URL) throw new Error('blocked'); return response(200, text(pack))(url); });
-    expect(offlineFirst.status).toBe('loaded');
+    expect(asked).toEqual([STANDARD_PACK_URL]);
     expect(result.status).toBe('loaded');
     expect(result.pack.version).toBe('built-in-1');
     expect(result.pack.clubs).toHaveLength(4);
+  });
+
+  it('ships a complete Standard data file with the game names and no source links', async () => {
+    const file = readFileSync('public/data/standard-pack.json', 'utf8');
+    const standard = await parseDataPack(file);
+    expect(standard.version).toMatch(/standard/);
+    expect(standard.clubs.length).toBeGreaterThanOrEqual(250);
+    expect(standard.players.length).toBeGreaterThanOrEqual(3500);
+    expect(file).not.toMatch(/https?:\/\//);
+    expect(file).not.toMatch(/API-SPORTS|EuroLeague|Real Madrid/);
+    expect(standard.clubs.every(club => club.identitySource === null)).toBe(true);
   });
 
   it('treats a missing file, or the game page served in its place, as no shipped data', async () => {

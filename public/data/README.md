@@ -1,5 +1,9 @@
-# Real club data fallback
+# Standard data
 
-The game reads its real club data from the owner's Supabase project (public bucket `game-data`, file `real-pack.json`;
-see `src/world/built-in-pack.ts`). A copy placed here as `real-pack.json` is used only when Supabase has no pack or
-cannot be reached. Publish a new pack with `npm.cmd run data:publish -- --file <pack file>` on the owner's computer.
+`standard-pack.json` is the club world the game ships with (owner decision, 6 December 2026): every club, player,
+coach, arena and competition carries the game's own name, and provider details and source links are removed. The game
+reads it when a career or friendly starts (`src/world/built-in-pack.ts`).
+
+Rebuild it from a real data pack file kept privately by the owner, after the name tables change:
+`node scripts/build-standard-pack.mjs <real-pack.json>` (Node 24). The real pack itself never goes into this folder:
+this repository is public.

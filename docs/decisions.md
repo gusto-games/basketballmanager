@@ -888,3 +888,18 @@ Next divisions follow the same pattern. National tournaments become World Champi
 - National qualifiers saved under the old name are still accepted (`legacyQualifierName`).
 
 **Still real:** the published Supabase pack, and the source data files, which hold the real names as the base for the game names. Strip or rename them before any sale.
+
+## Standard data ships with the game (owner decision, 6 December 2026)
+
+**Problem:** new careers hung at the club-data step. The game read its club data from the owner's Supabase storage, which no longer answers (its address does not resolve), and the copy on the site had never been added.
+
+**What ships now:** the game carries its own Standard data, `public/data/standard-pack.json`, built by `scripts/build-standard-pack.mjs` from the latest published real pack (world-18).
+- Every club, player, arena and competition already carries its game name.
+- Provider details, player source links and club identity sources are removed.
+- The script refuses to write the file if any name has no game name or a real name is left.
+
+**Where the game reads it:** `src/world/built-in-pack.ts` reads only this file. Nothing is downloaded from elsewhere, so careers and friendlies start without a network service.
+
+**The real pack:** not read by the game and not in this public repository. It stays with the owner (a copy was handed over in the session) and in the Supabase bucket if that project comes back. The "use a data file instead" choice in setup still opens a pack file from the player's own device.
+
+**Wording:** the setup and friendly screens say "Club world · Standard data" and "Club friendly" instead of "Real clubs".
